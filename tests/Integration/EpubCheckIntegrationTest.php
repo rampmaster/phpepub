@@ -2,6 +2,7 @@
 
 namespace Rampmaster\EPub\Test\Integration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 use Rampmaster\EPub\Core\Format\EpubAdapter;
@@ -47,9 +48,7 @@ class EpubCheckIntegrationTest extends TestCase
         @rmdir($dir);
     }
 
-    /**
-     * @dataProvider epubVersionProvider
-     */
+    #[DataProvider('epubVersionProvider')]
     public function testEpubGenerationAndEpubcheckValidation(string $version)
     {
         $this->runEpubValidationTest($version);

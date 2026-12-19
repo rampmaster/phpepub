@@ -90,7 +90,7 @@ class FileHelper
             $outFile = null;
             $fp = null;
 
-            curl_setopt($ch, CURLOPT_HEADER, 0);
+            curl_setopt($ch, CURLOPT_HEADER, false);
             curl_setopt($ch, CURLOPT_URL, str_replace(" ", "%20", $source));
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_BUFFERSIZE, 4096);
@@ -111,13 +111,13 @@ class FileHelper
                 $res = curl_exec($ch);
                 $info = curl_getinfo($ch);
 
-                curl_close($ch);
+                unset($ch);
                 fclose($fp);
             } else {
                 $res = curl_exec($ch);
                 $info = curl_getinfo($ch);
 
-                curl_close($ch);
+                unset($ch);
             }
 
             if ($info['http_code'] == 200 && $res != false) {

@@ -197,7 +197,7 @@ class ImageHelper
             $height = $width / $aspect;
         } elseif (isset($width) && !isset($height)) {
             $height = $width / $aspect;
-        } elseif (isset($height) && !isset($width)) {
+        } elseif (!isset($width)) {
             $width = $height * $aspect;
         }
 
@@ -291,21 +291,22 @@ class ImageHelper
 
             if ($ratio < 1 || empty($mime)) {
                 if ($mime == "image/png" || ($book->isGifImagesEnabled === false && $mime == "image/gif")) {
+                    $newWidth = max(1, (int) round($width * $ratio));
+                    $newHeight = max(1, (int) round($height * $ratio));
                     $image_o = imagecreatefromstring($image);
-                    $image_p = imagecreatetruecolor($width * $ratio, $height * $ratio);
+                    $image_p = imagecreatetruecolor($newWidth, $newHeight);
 
                     imagealphablending($image_p, false);
                     imagesavealpha($image_p, true);
                     imagealphablending($image_o, true);
 
-                    imagecopyresampled($image_p, $image_o, 0, 0, 0, 0, ($width * $ratio), ($height * $ratio), $width, $height);
+                    imagecopyresampled($image_p, $image_o, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
                     ob_start();
                     imagepng($image_p, null, 9);
                     $image = ob_get_contents();
                     ob_end_clean();
 
-                    imagedestroy($image_o);
-                    imagedestroy($image_p);
+                    unset($image_o, $image_p);
 
                     $ext = "png";
                 } else {
@@ -317,17 +318,18 @@ class ImageHelper
                         $image = file_get_contents($tFileD);
                         unlink($tFileD);
                     } else {
+                        $newWidth = max(1, (int) round($width * $ratio));
+                        $newHeight = max(1, (int) round($height * $ratio));
                         $image_o = imagecreatefromstring($image);
-                        $image_p = imagecreatetruecolor($width * $ratio, $height * $ratio);
+                        $image_p = imagecreatetruecolor($newWidth, $newHeight);
 
-                        imagecopyresampled($image_p, $image_o, 0, 0, 0, 0, ($width * $ratio), ($height * $ratio), $width, $height);
+                        imagecopyresampled($image_p, $image_o, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
                         ob_start();
                         imagejpeg($image_p, null, 80);
                         $image = ob_get_contents();
                         ob_end_clean();
 
-                        imagedestroy($image_o);
-                        imagedestroy($image_p);
+                        unset($image_o, $image_p);
 
                         $mime = "image/jpeg";
                         $ext = "jpg";

@@ -16,10 +16,11 @@ class ZipContainer
 
     public function __construct()
     {
-        $this->zipPath = tempnam(sys_get_temp_dir(), 'epub_');
-        if ($this->zipPath === false) {
+        $zipPath = tempnam(sys_get_temp_dir(), 'epub_');
+        if ($zipPath === false) {
             throw new \RuntimeException('Unable to create temporary file for epub zip');
         }
+        $this->zipPath = $zipPath;
 
         $this->zip = new \ZipArchive();
         if ($this->zip->open($this->zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {

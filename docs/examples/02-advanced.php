@@ -47,7 +47,7 @@ imagestring($coverImage, 4, 220, 400, "By Jane Smith", $textColor);
 // Save image to a temp file
 $coverPath = sys_get_temp_dir() . '/cover.png';
 imagepng($coverImage, $coverPath);
-imagedestroy($coverImage);
+unset($coverImage);
 
 // Set the cover
 $book->setCoverImage($coverPath);

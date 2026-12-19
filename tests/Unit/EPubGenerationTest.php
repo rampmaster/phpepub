@@ -80,6 +80,6 @@ class EPubGenerationTest extends TestCase
     public function testBasicGenerationPlaceholder(): void
     {
         // Placeholder kept for compatibility
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 }

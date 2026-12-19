@@ -4,17 +4,27 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: ["8.2", "8.3", "8.4", "8.5"]
+        symfony: ["7.4", "8.x"]
+        exclude:
+          - php: "8.2"
+            symfony: "8.x"
+          - php: "8.3"
+            symfony: "8.x"
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -24,11 +34,12 @@ jobs:
           tools: composer:v2
 
       - name: Get composer cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.composer/cache
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          key: ${{ runner.os }}-php${{ matrix.php }}-sf${{ matrix.symfony }}-composer-${{ hashFiles('composer.json') }}
           restore-keys: |
+            ${{ runner.os }}-php${{ matrix.php }}-sf${{ matrix.symfony }}-composer-
             ${{ runner.os }}-composer-
 
       - name: Install system packages (OpenJDK)
@@ -38,9 +49,11 @@ jobs:
 
       - name: Download and install latest epubcheck
         id: download_epubcheck
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          LATEST_URL=$(curl -s "https://api.github.com/repos/w3c/epubcheck/releases/latest" | grep "browser_download_url.*\.zip" | cut -d '"' -f 4)
+          LATEST_URL=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "https://api.github.com/repos/w3c/epubcheck/releases/latest" | grep "browser_download_url.*\.zip" | cut -d '"' -f 4)
           if [ -z "$LATEST_URL" ]; then
             echo "Could not determine latest epubcheck URL" >&2
             exit 1
@@ -48,25 +61,40 @@ jobs:
           echo "Downloading epubcheck from $LATEST_URL"
           mkdir -p /tmp/epubcheck_download
           curl -fsSL -o /tmp/epubcheck_download/epubcheck.zip "$LATEST_URL"
-          unzip -q /tmp/epubcheck_download/epubcheck.zip -d /opt/epubcheck
-          
-          # Find the main jar and create a symlink for easier access
+          sudo mkdir -p /opt/epubcheck
+          sudo unzip -q /tmp/epubcheck_download/epubcheck.zip -d /opt/epubcheck
+
+          # Find the main jar and create a wrapper script on PATH
           JAR_DIR=$(find /opt/epubcheck -type d -name 'epubcheck-*' | head -n1)
           if [ -z "$JAR_DIR" ]; then
               echo "Could not find epubcheck directory after extraction" >&2
               exit 1
           fi
-          
-          # Make it available on the path
+
           echo "java -jar \"$JAR_DIR/epubcheck.jar\" --version"
-          echo "java -jar \"$JAR_DIR/epubcheck.jar\" \"\$@\"" > /usr/local/bin/epubcheck
-          chmod +x /usr/local/bin/epubcheck
+          echo "java -jar \"$JAR_DIR/epubcheck.jar\" \"\$@\"" | sudo tee /usr/local/bin/epubcheck > /dev/null
+          sudo chmod +x /usr/local/bin/epubcheck
 
       - name: Show epubcheck version
         run: epubcheck --version || true
 
+      - name: Pin Symfony constraint for matrix (${{ matrix.symfony }})
+        run: |
+          if [ "${{ matrix.symfony }}" = "7.4" ]; then
+            SYMFONY_CONSTRAINT="^7.4"
+          else
+            SYMFONY_CONSTRAINT="^8.0"
+          fi
+          composer require --no-update \
+            "symfony/uid:${SYMFONY_CONSTRAINT}" \
+            "symfony/console:${SYMFONY_CONSTRAINT}" \
+            "symfony/filesystem:${SYMFONY_CONSTRAINT}" \
+            "symfony/process:${SYMFONY_CONSTRAINT}"
+
       - name: Install PHP dependencies
-        run: composer install --no-interaction --prefer-dist --no-scripts
+        run: |
+          composer update --no-interaction --prefer-dist --no-scripts
+          composer show --direct
 
       - name: Run CI script
         env:
@@ -75,7 +103,8 @@ jobs:
 
       - name: Upload epubs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: epubs-${{ matrix.php }}
-          path: tests/build/*.epub
+          name: epubs-php${{ matrix.php }}-sf${{ matrix.symfony }}
+          path: build/*.epub
+          if-no-files-found: ignore

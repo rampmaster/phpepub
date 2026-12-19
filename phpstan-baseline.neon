@@ -26,16 +26,6 @@ parameters:
 			count: 1
 			path: src/Core/Structure/OPF/Item.php
 
-		-
-			message: "#^Variable \\$attrName might not be defined\\.$#"
-			count: 1
-			path: src/Core/Structure/OPF/MetaValue.php
-
-		-
-			message: "#^Variable \\$opfAttrName might not be defined\\.$#"
-			count: 1
-			path: src/Core/Structure/OPF/MetaValue.php
-
 
 		-
 			message: "#^Parameter \\#1 \\$haystack of static method Grandt\\\\BinStringStatic\\:\\:startsWith\\(\\) expects string, null given\\.$#"
@@ -48,26 +38,6 @@ parameters:
 			path: src/Helpers/ImageHelper.php
 
 		-
-			message: "#^Parameter \\#1 \\$width of function imagecreatetruecolor expects int, float given\\.$#"
-			count: 2
-			path: src/Helpers/ImageHelper.php
-
-		-
-			message: "#^Parameter \\#2 \\$height of function imagecreatetruecolor expects int, float given\\.$#"
-			count: 2
-			path: src/Helpers/ImageHelper.php
-
-		-
 			message: "#^Parameter \\#2 \\$subject of function preg_match expects string, object given\\.$#"
 			count: 1
-			path: src/Helpers/ImageHelper.php
-
-		-
-			message: "#^Parameter \\#7 \\$dst_width of function imagecopyresampled expects int, float given\\.$#"
-			count: 2
-			path: src/Helpers/ImageHelper.php
-
-		-
-			message: "#^Parameter \\#8 \\$dst_height of function imagecopyresampled expects int, float given\\.$#"
-			count: 2
 			path: src/Helpers/ImageHelper.php

@@ -381,7 +381,7 @@ class ContentProcessor
      * @param string $source            Image Source link.
      * @param string &$internalPath     (referenced) Return value, will be set to the target path and name in the book.
      * @param string &$internalSrc      (referenced) Return value, will be set to the target name in the book.
-     * @param string &$isSourceExternal (referenced) Return value, will be set to TRUE if the image originated from a full URL.
+     * @param bool   &$isSourceExternal (referenced) Return value, will be set to TRUE if the image originated from a full URL.
      * @param string $baseDir           Default is "", meaning it is pointing to the document root.
      * @param string $htmlDir           The path to the parent HTML file's directory from the root of the archive.
      *
@@ -448,7 +448,7 @@ class ContentProcessor
      * @param string $source           Source link.
      * @param string $internalPath     (referenced) Return value, will be set to the target path and name in the book.
      * @param string $internalSrc      (referenced) Return value, will be set to the target name in the book.
-     * @param string $isSourceExternal (referenced) Return value, will be set to TRUE if the image originated from a full URL.
+     * @param bool   $isSourceExternal (referenced) Return value, will be set to TRUE if the image originated from a full URL.
      * @param string $baseDir          Default is "", meaning it is pointing to the document root.
      * @param string $htmlDir          The path to the parent HTML file's directory from the root of the archive.
      *
