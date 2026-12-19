@@ -1,6 +1,10 @@
 CHANGELOG
 =========
 
+## Rev. 1.2.1 (2026-12-19)
+### Fixed
+- Fixed uninitialized typed property `$buildDir` in `Azw3IntegrationTest::tearDown()` when `ebook-convert` is unavailable and PHPUnit 11 runs `tearDown()` after `markTestSkipped()`.
+
 ## Rev. 1.2.0 (2026-12-19)
 ### Added
 - Added compatibility with Symfony 8.x (`^7.4 || ^8.0`) for `symfony/uid`, `symfony/console`, `symfony/filesystem`, and `symfony/process` while preserving backward compatibility with Symfony 7.4 LTS and PHP 8.2–8.5.

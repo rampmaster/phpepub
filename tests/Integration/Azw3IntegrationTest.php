@@ -8,7 +8,7 @@ use Symfony\Component\Process\Process;
 
 class Azw3IntegrationTest extends TestCase
 {
-    private string $buildDir;
+    private ?string $buildDir = null;
 
     protected function setUp(): void
     {
@@ -28,7 +28,7 @@ class Azw3IntegrationTest extends TestCase
 
     protected function tearDown(): void
     {
-        if (is_dir($this->buildDir)) {
+        if ($this->buildDir !== null && is_dir($this->buildDir)) {
             $this->rrmdir($this->buildDir);
         }
     }
